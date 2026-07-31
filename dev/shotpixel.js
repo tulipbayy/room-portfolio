@@ -38,13 +38,9 @@ const proc = spawn("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     await new Promise(r=>setTimeout(r,500));
     var sh=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync(path.join(__dirname,name+".png"),Buffer.from(sh.data,"base64"));
   }
-  await clickAndShot(25,20,"pixel_about");        // pinboard -> about
-  await clickAndShot(80,108,"pixel_projects");    // desk -> projects
-  await clickAndShot(106,96,"pixel_contact");     // envelope -> contact
-  await send("Runtime.evaluate",{expression:`(function(){ var n=document.getElementById('gbName'),m=document.getElementById('gbMsg'),p=document.getElementById('gbPost');
-    if(!p) return 'NO GUESTBOOK'; n.value='Recruiter'; m.value='love the room — so creative! ✨'; p.click();
-    return document.querySelectorAll('#gbList .gbnote').length+' note(s) posted'; })()`,returnByValue:true}).then(r=>console.log("GUESTBOOK:",r.result.value));
+  await clickAndShot(25,20,"pixel_about");           // pinboard -> about (didn't move)
+  await send("Runtime.evaluate",{expression:`var xb=document.querySelector('#panel .x'); if(xb&&document.getElementById('panel').classList.contains('show'))xb.click(); document.getElementById('helpBtn').click();`});
   await new Promise(r=>setTimeout(r,300));
-  var gb=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync(path.join(__dirname,"pixel_guestbook.png"),Buffer.from(gb.data,"base64"));
+  var gd=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync(path.join(__dirname,"pixel_guide.png"),Buffer.from(gd.data,"base64"));
   console.log("saved panels"); ws.close(); proc.kill();
 })();
