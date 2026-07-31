@@ -1,0 +1,12 @@
+# Raw photo/video sources — already embedded (base64) inside index.html,
+# so they don't need to live in the repo. Kept locally to re-run dev/embed.ps1.
+photos/
+
+# Dev scratch: headless-Chrome renders + temp standalone file
+dev/*.png
+dev/_px.html
+
+# OS / editor junk
+node_modules/
+.DS_Store
+Thumbs.db
