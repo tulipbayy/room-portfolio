@@ -555,7 +555,7 @@
   applyPalette('mintblush');   // locked-in look
   // welcome guide — opens automatically on a first visit, reopenable via the ? button
   document.getElementById('helpBtn').addEventListener('click',function(){ open('guide'); });
-  try{ if(!localStorage.getItem('room_guide_seen_v1')){ open('guide'); localStorage.setItem('room_guide_seen_v1','1'); } }catch(e){ open('guide'); }
+  open('guide');   // show the welcome guide on every visit
   // baked-in layout — Bayansulu's arrangement, identical on every device
   var LAYOUT={"kz":[-13,10],"poster":[141,3],"photo":[-22,11],"komod":[171,-39],"desk":[36,-30],"mail":[32,-29],"bed":[64,-1],"music":[-155,-32],"trophy":[170,-22],"globe":[4,-42],"record":[-80,-5]};
   ITEMS.forEach(function(it){ if(LAYOUT[it.id]){ it.dx=LAYOUT[it.id][0]; it.dy=LAYOUT[it.id][1]; } });
