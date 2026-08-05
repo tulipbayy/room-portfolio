@@ -36,6 +36,10 @@
   #panel iframe.spotify{width:100%;border:none;border-radius:12px;margin:6px 0;display:block;background:var(--chip)}
   #tip{position:fixed;z-index:7;pointer-events:none;font-size:11px;font-weight:bold;color:#fff;background:var(--accent);padding:2px 9px;border-radius:20px;box-shadow:0 2px 5px var(--shadow);opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-140%);}
   #tip.on{opacity:1;}
+  #sayhi{position:fixed;z-index:8;display:none;background:var(--accent);color:#fff;font-weight:bold;font-size:12px;padding:7px 12px;border-radius:14px;box-shadow:0 3px 10px #00000045;cursor:pointer;transform:translate(-50%,-100%);white-space:nowrap;animation:sayhibob 1.5s infinite ease-in-out;}
+  #sayhi.on{display:block;}
+  #sayhi::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--accent);border-bottom:0;}
+  @keyframes sayhibob{0%,100%{transform:translate(-50%,-100%);}50%{transform:translate(-50%,calc(-100% - 6px));}}
   #scrim{position:fixed;inset:0;background:#3a223033;backdrop-filter:blur(2px);display:none;z-index:40;}
   #scrim.show{display:block;}
   #panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-48%) rotate(-1deg);z-index:50;width:390px;max-width:90vw;
@@ -63,6 +67,7 @@
 <button id="helpBtn" title="how this works — start here">?</button>
 <button id="lswitch" title="day / night">🌙</button>
 <div id="tip"></div>
+<div id="sayhi">💌 psst — say hi &amp; sign my guestbook!</div>
 <div id="scrim"></div>
 <div id="panel"><span class="tape"></span><div class="ph"><h2></h2><button class="x" aria-label="Close">×</button></div><div class="pc"></div></div>
 
@@ -465,7 +470,7 @@
     nowplaying:{t:'now playing 🎧',h:"<p>the playlist spinning in my room 🎶</p><iframe class='spotify' src='https://open.spotify.com/embed/playlist/37i9dQZF1FwLWOlZxSYMyt?theme=0' height='152' loading='lazy' allow='encrypted-media' allowfullscreen></iframe><p><a class='btn' href='https://open.spotify.com/playlist/37i9dQZF1FwLWOlZxSYMyt' target='_blank' rel='noopener'>▶ open in Spotify</a></p><p style='font-size:12px;color:var(--muted)'>the player plays on the live site — if it's blank in this preview, the link above always works.</p>"}
   };
   var scrim=document.getElementById('scrim'),panel=document.getElementById('panel'),tip=document.getElementById('tip');
-  function open(k){var d=C[k];if(!d)return;panel.querySelector('h2').textContent=d.t;panel.querySelector('.pc').innerHTML=d.h;scrim.classList.add('show');panel.classList.add('show');if(k==='contact')initGuestbook();}
+  function open(k){var d=C[k];if(!d)return;panel.querySelector('h2').textContent=d.t;panel.querySelector('.pc').innerHTML=d.h;scrim.classList.add('show');panel.classList.add('show');if(k==='contact'){initGuestbook();dismissSayHi();}}
   // guestbook — backed by Supabase, so notes are shared + saved across every device
   var SB_URL='https://tyajnbbtgerbdvvtqoii.supabase.co';
   var SB_KEY='sb_publishable_fzoqy2GaGWWpACs8ZqofmA_bcgCT_lt';
@@ -549,6 +554,17 @@
   // baked-in layout — Bayansulu's arrangement, identical on every device
   var LAYOUT={"kz":[-13,10],"poster":[141,3],"photo":[-22,11],"komod":[171,-39],"desk":[36,-30],"mail":[32,-29],"bed":[64,-1],"music":[-155,-32],"trophy":[170,-22],"globe":[4,-42],"record":[-80,-5]};
   ITEMS.forEach(function(it){ if(LAYOUT[it.id]){ it.dx=LAYOUT[it.id][0]; it.dy=LAYOUT[it.id][1]; } });
+  // "say hi" pointer — nudges visitors toward the guestbook (like GardenOS's tour pointers)
+  var sayhiEl=document.getElementById('sayhi'), sayhiDone=false, sayhiTimer=null;
+  try{ sayhiDone=!!localStorage.getItem('room_sayhi_done_v1'); }catch(e){}
+  function posSayHi(){ var it=null; for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].id==='mail'){ it=ITEMS[i]; break; } } if(!it) return;
+    var rect=scene.getBoundingClientRect(), lx=it.x+it.dx+it.w/2, ly=it.y+it.dy;
+    sayhiEl.style.left=(rect.left+(lx/W)*rect.width)+'px'; sayhiEl.style.top=(rect.top+(ly/H)*rect.height-4)+'px'; }
+  function showSayHi(){ if(sayhiDone) return; posSayHi(); sayhiEl.classList.add('on'); clearTimeout(sayhiTimer); sayhiTimer=setTimeout(function(){ sayhiEl.classList.remove('on'); },15000); }
+  function dismissSayHi(){ sayhiDone=true; sayhiEl.classList.remove('on'); clearTimeout(sayhiTimer); try{ localStorage.setItem('room_sayhi_done_v1','1'); }catch(e){} }
+  sayhiEl.addEventListener('click',function(){ open('contact'); });
+  window.addEventListener('resize',function(){ if(sayhiEl.classList.contains('on')) posSayHi(); });
+  if(!sayhiDone) setTimeout(showSayHi,4200);
   function frame(ts){ T=ts||0; draw(night?NIGHT:DAY); requestAnimationFrame(frame); }   // continuous animation
   requestAnimationFrame(frame);
 })();

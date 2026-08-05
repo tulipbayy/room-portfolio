@@ -42,5 +42,10 @@ const proc = spawn("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   await send("Runtime.evaluate",{expression:`var xb=document.querySelector('#panel .x'); if(xb&&document.getElementById('panel').classList.contains('show'))xb.click(); document.getElementById('helpBtn').click();`});
   await new Promise(r=>setTimeout(r,300));
   var gd=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync(path.join(__dirname,"pixel_guide.png"),Buffer.from(gd.data,"base64"));
+  // close panel + wait for the "say hi" pointer (fires ~4.2s after load)
+  await send("Runtime.evaluate",{expression:`var xb=document.querySelector('#panel .x'); if(xb&&document.getElementById('panel').classList.contains('show'))xb.click();`});
+  await new Promise(r=>setTimeout(r,4600));
+  await send("Runtime.evaluate",{expression:`document.getElementById('sayhi').classList.contains('on')`,returnByValue:true}).then(r=>console.log("SAYHI on:",r.result.value));
+  var sh=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync(path.join(__dirname,"pixel_sayhi.png"),Buffer.from(sh.data,"base64"));
   console.log("saved panels"); ws.close(); proc.kill();
 })();
