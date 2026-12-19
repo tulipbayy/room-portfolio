@@ -2,7 +2,7 @@
 
 My portfolio, reimagined as a cozy, explorable **pixel-art room**. Click the objects to wander through who I am, what I've built, and where I'm from.
 
-🔗 **Live site → https://tulipbayy.github.io/room/**
+🔗 **Live site → https://tulipbayy.github.io/room-portfolio/**
 
 ![A pixel-art bedroom portfolio](screenshot.png)
 
